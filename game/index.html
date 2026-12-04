@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Thief — one letter was stolen from every word</title>
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">LT</span> Letter Thief <span class="brand-sub">· case file</span></div>
+    <div id="roundDots" class="dots" aria-label="rounds"></div>
+    <div class="scores"><span>Score <strong id="score">0</strong></span><span>Best <strong id="best">0</strong></span></div>
+  </header>
+
+  <main id="board">
+    <section id="wordsWrap">
+      <div id="roundLabel">Case 1 of 5</div>
+      <div id="words" aria-label="words with a stolen letter"></div>
+      <div id="message" role="status"></div>
+    </section>
+    <aside id="casefile">
+      <h2>Case file</h2>
+      <p>One letter was stolen from every word. Find the letter that fits them all.</p>
+      <div class="case-row"><span>Strikes</span><span id="strikes"></span></div>
+      <button id="hintBtn" type="button">Reveal a word (−50)</button>
+      <div id="hintsLeft" class="muted"></div>
+    </aside>
+  </main>
+
+  <div id="tray" role="group" aria-label="letter tray"></div>
+
+  <section id="howto" class="overlay">
+    <div class="panel howto-panel">
+      <p class="kicker">A word game about one stolen letter</p>
+      <h1>Letter Thief</h1>
+      <p class="twist">The thief stole <strong>one letter</strong> from every word in the case — the same letter, every time. Guess it, and every blank fills at once, across all the words.</p>
+      <div class="example">
+        <div class="example-words">
+          <span class="mini-card">P <em>_</em> G</span>
+          <span class="mini-card">K <em>_</em> D</span>
+          <span class="mini-card">L <em>_</em> D</span>
+        </div>
+        <p>One letter fits them all: <strong class="gold">I</strong> &nbsp;→&nbsp; PIG · KID · LID</p>
+      </div>
+      <ul class="rules">
+        <li><strong>5 cases</strong> a game, <strong>3 strikes</strong> a case — three wrong guesses and the thief escapes.</li>
+        <li><strong>+50</strong> a blank you fill, <strong>+100</strong> a strike you never spend.</li>
+        <li>Stuck? A hint reveals a whole word for <strong>−50</strong>.</li>
+      </ul>
+      <p class="controls">Click a letter, or type it on your keyboard. <kbd>H</kbd> takes a hint. <kbd>Enter</kbd> opens the next case.</p>
+      <button id="startBtn" type="button" class="big-btn">Open the first case</button>
+    </div>
+  </section>
+
+  <section id="roundPanel" class="overlay" hidden>
+    <div class="panel">
+      <h2 id="roundTitle">Case closed!</h2>
+      <p id="roundWords" class="round-words"></p>
+      <p id="roundLetter" class="muted"></p>
+      <p id="roundScore" class="round-score"></p>
+      <button id="nextBtn" type="button" class="big-btn">Next case →</button>
+    </div>
+  </section>
+
+  <section id="overPanel" class="overlay" hidden>
+    <div class="panel">
+      <h2 id="overTitle">The thief is caught!</h2>
+      <p id="overLine" class="muted"></p>
+      <p class="final-score"><span id="overScore">0</span><span class="final-label">points</span></p>
+      <p class="muted">Best on this browser: <strong id="overBest">0</strong></p>
+      <button id="againBtn" type="button" class="big-btn">Play again</button>
+    </div>
+  </section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
