@@ -1,6 +1,7 @@
 // Every tuning number and colour in one place. The board is a fixed 1280x720
 // logical area; the renderer scales it to the window, so no rule below depends
-// on the screen size.
+// on the screen size. Skin: NEON HEIST — deep violet night, aurora gradients,
+// vivid amber reveals, no paper, no serif.
 
 export const FIELD = { width: 1280, height: 720 };
 
@@ -30,23 +31,22 @@ export const STREAK_BONUS_PER_STEP = 100;
 export const ROUNDS_TO_WIN = 4;
 
 export const PALETTE = {
-  backdrop: '#171a26',
-  board: '#20242f',
-  boardEdge: '#2e3345',
-  paper: '#f3ead3',
-  paperEdge: '#d9cba6',
-  ink: '#22242e',
-  inkSoft: '#4a4d5c',
-  gold: '#d9a441',
-  goldSoft: '#f0c979',
-  goldDeep: '#b98a2e',
-  red: '#d0523f',
-  teal: '#3f8f7b',
-  text: '#eef1f5',
-  muted: '#8a8fa3',
+  backdrop: '#0a0618',
+  board: '#171033',
+  boardEdge: 'rgba(167, 139, 250, 0.28)',
+  violet: '#7c3aed',
+  cyan: '#22d3ee',
+  magenta: '#f472b6',
+  lime: '#a3e635',
+  amber: '#fbbf24',
+  orange: '#f97316',
+  green: '#34d399',
+  red: '#ef4444',
+  text: '#f4f6ff',
+  muted: '#a5a3c7',
 };
 
-export const FONT_DISPLAY = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
+export const FONT_DISPLAY = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 export const FONT_BODY = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** Where the best score is kept between visits (this browser only). */

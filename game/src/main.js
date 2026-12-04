@@ -26,6 +26,7 @@ const audio = createAudio();
 const fx = createFx(document, { frozen: !!shot });
 
 function runShot(name) {
+  document.body.classList.add('shot-mode');
   stageShot(name, api);
   let painted = 0;
   function paint() {
@@ -44,6 +45,9 @@ function runGame() {
   createInput(document, api, renderer, audio, fx);
   renderer.drawMute(audio.muted);
   renderer.draw();
+  // Tile entrance runs once, on first paint only: after 650 ms the board is
+  // settled, so later repaints (every guess) never replay the entrance.
+  window.setTimeout(() => document.getElementById('app').classList.add('settled'), 650);
 }
 
 if (shot) runShot(shot);

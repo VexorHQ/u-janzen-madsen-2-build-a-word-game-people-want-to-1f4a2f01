@@ -12,7 +12,7 @@
 import { ROUNDS_TO_WIN } from './config.js';
 
 const BOUNCE = 'cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-const CONFETTI_COLORS = ['#d9a441', '#f0c979', '#3f8f7b', '#d0523f', '#f3ead3'];
+const CONFETTI_COLORS = ['#7c3aed', '#22d3ee', '#f472b6', '#fbbf24', '#a3e635'];
 
 export function createFx(doc, options = {}) {
   const frozen = !!options.frozen;
@@ -59,8 +59,8 @@ export function createFx(doc, options = {}) {
     }
   }
 
-  /** Gold-paper confetti bursting from the middle of the board. */
-  function burst(count = 14) {
+  /** Big neon confetti bursting from the middle of the board. */
+  function burst(count = 24) {
     const layer = doc.getElementById('fx-layer');
     if (!layer) return;
     layer.replaceChildren();
@@ -77,7 +77,7 @@ export function createFx(doc, options = {}) {
       const dx = Math.round(Math.cos(angle) * radius);
       const dy = Math.round(Math.sin(angle) * radius * 0.7 - 40);
       const rotate = (i * 47) % 360;
-      const size = 6 + (i % 3) * 2;
+      const size = 8 + (i % 4) * 2;
       piece.style.width = `${size}px`;
       piece.style.height = `${size * 0.6}px`;
       piece.style.left = `${cx}px`;
@@ -100,7 +100,7 @@ export function createFx(doc, options = {}) {
     }
   }
 
-  /** Slam the rubber stamp onto the panel that is showing now. */
+  /** Slam the verdict chip onto the panel that is showing now. */
   function stamp(kind) {
     const panel = doc.querySelector('.overlay:not([hidden]) .stamp');
     if (!panel) return;
@@ -127,15 +127,15 @@ export function createFx(doc, options = {}) {
     } else if (result === 'failed') {
       stamp('escaped');
     } else if (result === 'over') {
-      burst(18);
+      burst(30);
       stamp(game.roundsSolved >= ROUNDS_TO_WIN ? 'closed' : 'escaped');
     }
   }
 
-  /** Park the end-scene celebration for a screenshot: stamp + confetti. */
+  /** Park the end-scene celebration for a screenshot: chip + confetti. */
   function freezeShot(name, game) {
     if (name === 'end') {
-      burst(18);
+      burst(30);
       stamp(game.roundsSolved >= ROUNDS_TO_WIN ? 'closed' : 'escaped');
     }
   }
