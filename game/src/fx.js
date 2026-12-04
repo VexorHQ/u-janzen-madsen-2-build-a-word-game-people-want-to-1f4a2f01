@@ -20,7 +20,9 @@ export function createFx(doc, options = {}) {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const still = frozen || reduced;
 
-  /** Flip every freshly revealed tile, staggered out from the centre tile. */
+  /** Flip every freshly revealed tile, staggered out from the centre tile.
+      A real 3D turn now (the card carries perspective): edge-on, a soft
+      overshoot past flat, then settle — no jump to the final state. */
   function flipFresh() {
     const tiles = [...doc.querySelectorAll('.letter.fresh')];
     if (tiles.length === 0) return;
@@ -31,13 +33,29 @@ export function createFx(doc, options = {}) {
       const delay = Math.abs(index - middle) * 30;
       tile.animate(
         [
-          { transform: 'rotateX(90deg) scale(0.85)', opacity: 0.4 },
-          { transform: 'rotateX(0deg) scale(1.04)', opacity: 1, offset: 0.7 },
+          { transform: 'rotateX(90deg) scale(0.9)', opacity: 0.5 },
+          { transform: 'rotateX(-8deg) scale(1.03)', opacity: 1, offset: 0.65 },
           { transform: 'rotateX(0deg) scale(1)', opacity: 1 },
         ],
         { duration: 280, delay, easing: BOUNCE, fill: 'backwards' },
       );
     });
+  }
+
+  let revealTimer = 0;
+
+  /** Replay the word-card entrance when a new screen of play opens, so the
+      board glides in instead of teleporting: how-to → first case, and every
+      next case. Gated by .settled, so a fast guess mid-entrance never
+      restarts it twice. */
+  function revealBoard() {
+    if (still) return;
+    const app = doc.getElementById('app');
+    if (!app) return;
+    app.classList.remove('settled');
+    void app.offsetHeight;
+    window.clearTimeout(revealTimer);
+    revealTimer = window.setTimeout(() => app.classList.add('settled'), 650);
   }
 
   /** Shake the word cards (and the wrong key) after a wrong guess. */
@@ -116,7 +134,9 @@ export function createFx(doc, options = {}) {
 
   /** Visual answer to an action's result, after the board has repainted. */
   function react(result, game) {
-    if (result === 'correct' || result === 'hint') {
+    if (result === 'start' || result === 'next') {
+      revealBoard();
+    } else if (result === 'correct' || result === 'hint') {
       flipFresh();
     } else if (result === 'wrong') {
       shake();

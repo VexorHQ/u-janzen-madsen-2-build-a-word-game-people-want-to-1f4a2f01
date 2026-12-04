@@ -27,23 +27,53 @@ html, body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* Layered aurora: violet top-left, cyan bottom-right, magenta centre —
-   drifting slowly so the board always feels alive. */
+/* Aurora: three soft light blobs drifting on transform only (never
+   background-position — that repaints the whole viewport every frame).
+   Same colours, sizes and anchor points as the old layered background;
+   parked at their base position in shot mode and reduced motion. */
 body {
-  background:
-    radial-gradient(720px 460px at 12% -8%, rgba(124, 58, 237, 0.55), transparent 62%),
-    radial-gradient(640px 480px at 96% 108%, rgba(34, 211, 238, 0.38), transparent 60%),
-    radial-gradient(560px 420px at 88% 8%, rgba(244, 114, 182, 0.28), transparent 62%),
-    linear-gradient(160deg, #150b2e 0%, #0a0618 55%, #0d0a24 100%);
-  background-size: 130% 130%, 130% 130%, 130% 130%, 100% 100%;
-  animation: auroraDrift 28s ease-in-out infinite alternate;
+  background: linear-gradient(160deg, #150b2e 0%, #0a0618 55%, #0d0a24 100%);
 }
-@keyframes auroraDrift {
-  from { background-position: 0% 0%, 100% 100%, 90% 0%, 0% 0%; }
-  to { background-position: 6% 10%, 92% 88%, 78% 14%, 0% 0%; }
+.aurora {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.blob-violet {
+  width: 720px; height: 460px;
+  left: 12%; top: -8%;
+  margin-left: -360px; margin-top: -230px;
+  background: radial-gradient(ellipse 50% 50% at center, rgba(124, 58, 237, 0.55), transparent 62%);
+  animation: driftViolet 28s ease-in-out infinite alternate;
+}
+.blob-cyan {
+  width: 640px; height: 480px;
+  left: 96%; top: 108%;
+  margin-left: -320px; margin-top: -240px;
+  background: radial-gradient(ellipse 50% 50% at center, rgba(34, 211, 238, 0.38), transparent 60%);
+  animation: driftCyan 34s ease-in-out infinite alternate;
+}
+.blob-magenta {
+  width: 560px; height: 420px;
+  left: 88%; top: 8%;
+  margin-left: -280px; margin-top: -210px;
+  background: radial-gradient(ellipse 50% 50% at center, rgba(244, 114, 182, 0.28), transparent 62%);
+  animation: driftMagenta 24s ease-in-out infinite alternate;
+}
+@keyframes driftViolet { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(46px, 56px, 0); } }
+@keyframes driftCyan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-38px, -46px, 0); } }
+@keyframes driftMagenta { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-52px, 34px, 0); } }
 
 #app {
+  position: relative;
+  z-index: 1;
   box-sizing: border-box;
   height: 100%;
   max-width: 1280px;
@@ -86,7 +116,8 @@ body {
 
 .brand-sub { color: var(--muted); font-size: 15px; font-weight: 500; }
 
-/* Streak pill: magenta → amber gradient, always pulsing. */
+/* Streak pill: magenta → amber gradient. Pops in once (no teleport), then
+   breathes on transform only. */
 .streak-badge {
   background: linear-gradient(90deg, #ec4899, #f59e0b);
   color: #fff;
@@ -96,8 +127,9 @@ body {
   padding: 5px 12px;
   border-radius: 20px;
   box-shadow: 0 2px 14px rgba(236, 72, 153, 0.5);
-  animation: streakPulse 2.2s ease-in-out infinite;
+  animation: badgeIn 260ms cubic-bezier(0.175, 0.885, 0.32, 1.275) both, streakPulse 2.2s ease-in-out 260ms infinite;
 }
+@keyframes badgeIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
 @keyframes streakPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 
 .scores { display: flex; gap: 22px; font-size: 15px; color: var(--muted); align-items: center; }
@@ -126,12 +158,25 @@ body {
 
 .dots { display: flex; gap: 10px; }
 .dot {
+  position: relative;
   width: 14px; height: 14px; border-radius: 50%;
   border: 2px solid #5b5580;
   background: rgba(255, 255, 255, 0.05);
 }
-.dot.current { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.35); animation: dotPulse 1.8s ease-in-out infinite; }
-@keyframes dotPulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(124, 58, 237, 0.15); } }
+/* The current dot's breathing ring is a pseudo-element fading on opacity —
+   the old box-shadow spread repainted every frame. */
+.dot.current { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.35); }
+.dot.current::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+  opacity: 0;
+  animation: dotPulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes dotPulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .dot.solved { background: linear-gradient(135deg, var(--green), var(--cyan)); border-color: transparent; }
 .dot.failed { background: linear-gradient(135deg, var(--red), var(--orange)); border-color: transparent; }
 
@@ -155,9 +200,11 @@ body {
 
 #words { display: flex; flex-direction: column; gap: 12px; }
 
-/* Word cards: dark glass with a gradient edge on the left. */
+/* Word cards: dark glass with a gradient edge on the left. The perspective
+   is what makes the tile flip a real 3D turn instead of a flat squash. */
 .word-card {
   position: relative;
+  perspective: 500px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -352,8 +399,10 @@ body:not(.shot-mode) #app:not(.settled) .word-card:nth-child(5) { animation-dela
   align-items: center;
   justify-content: center;
   z-index: 10;
+  animation: overlayIn 220ms ease-out both;
 }
 .overlay[hidden] { display: none; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
 
 .panel {
   position: relative;
@@ -510,8 +559,11 @@ kbd {
   color: #fff;
 }
 
-/* Primary button: violet → cyan gradient, gently pulsing. */
+/* Primary button: violet → cyan gradient. Its breathing glow lives on a
+   pseudo-element fading on opacity — the old box-shadow pulse repainted the
+   button every frame. */
 .big-btn {
+  position: relative;
   display: inline-block;
   padding: 14px 34px;
   border: none;
@@ -523,14 +575,20 @@ kbd {
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 6px 24px rgba(124, 58, 237, 0.5);
-  animation: btnPulse 2.4s ease-in-out infinite;
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
-.big-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(124, 58, 237, 0.65); }
-@keyframes btnPulse {
-  0%, 100% { box-shadow: 0 6px 24px rgba(124, 58, 237, 0.5); }
-  50% { box-shadow: 0 6px 34px rgba(34, 211, 238, 0.6), 0 0 0 3px rgba(34, 211, 238, 0.18); }
+.big-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 6px 34px rgba(34, 211, 238, 0.6), 0 0 0 3px rgba(34, 211, 238, 0.18);
+  opacity: 0;
+  animation: btnPulse 2.4s ease-in-out infinite;
+  pointer-events: none;
 }
+.big-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(124, 58, 237, 0.65); }
+@keyframes btnPulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
 .round-words { font-size: 25px; font-weight: 800; margin: 6px 0 8px; color: #fff; }
 .round-score { font-size: 17px; font-weight: 700; margin: 0 0 22px; color: var(--amber); }
@@ -559,9 +617,20 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   body { animation: none; }
+  .aurora .blob { animation: none; }
   .key:hover { transform: none; }
   .panel { animation: none; }
-  .streak-badge, .big-btn, .dot.current { animation: none; }
+  .overlay { animation: none; }
+  .streak-badge, .big-btn, .big-btn::after, .dot.current, .dot.current::after { animation: none; }
   .key, .big-btn, #hintBtn { transition: none; }
   body:not(.shot-mode) #app:not(.settled) .word-card { animation: none; }
 }
+
+/* Shot mode: every ambient or infinite animation parks at its final state,
+   so a screenshot is deterministic no matter when it is taken. (The tile
+   flip / shake / confetti / chip are already frozen by fx.js in this mode.) */
+body.shot-mode .aurora .blob,
+body.shot-mode .streak-badge,
+body.shot-mode .big-btn, body.shot-mode .big-btn::after,
+body.shot-mode .dot.current, body.shot-mode .dot.current::after,
+body.shot-mode .panel, body.shot-mode .overlay { animation: none; }
