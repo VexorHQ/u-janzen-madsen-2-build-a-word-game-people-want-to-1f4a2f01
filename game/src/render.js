@@ -1,8 +1,9 @@
 // Everything the player sees: the word cards, the letter tray, the case file
-// (strikes, hints, round), the feedback line and the three overlays. One
-// draw() reads the whole game state and repaints it, so the board can never
-// disagree with the rules.
-import { HINTS_PER_ROUND, ROUNDS_PER_GAME, STRIKES_PER_ROUND } from './config.js';
+// (strikes, hints, streak, round), the feedback line and the three overlays.
+// One draw() reads the whole game state and repaints it, so the board can
+// never disagree with the rules. Freshly revealed tiles carry the 'fresh'
+// class so the motion layer can flip them the moment they appear.
+import { HINTS_PER_ROUND, ROUNDS_PER_GAME, ROUNDS_TO_WIN, STRIKES_PER_ROUND } from './config.js';
 import { SCREEN_HOWTO, SCREEN_OVER, SCREEN_ROUND } from './game.js';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -16,14 +17,15 @@ export function createRenderer(doc, api) {
   const statusEl = $('status');
 
   /** One letter tile of a word card: a shown letter, an empty slot, or a found one. */
-  function letterTile(cell) {
+  function letterTile(cell, wordIndex) {
     const tile = doc.createElement('span');
     if (cell.blank) {
       tile.className = 'letter blank';
       tile.textContent = '';
       tile.setAttribute('aria-label', 'missing letter');
     } else if (cell.revealed) {
-      tile.className = 'letter revealed';
+      tile.className = 'letter revealed'
+        + (game.lastFilled.includes(wordIndex) ? ' fresh' : '');
       tile.textContent = cell.letter;
     } else {
       tile.className = 'letter';
@@ -34,10 +36,10 @@ export function createRenderer(doc, api) {
 
   function drawWords() {
     wordsEl.replaceChildren();
-    for (const entry of game.roundWords) {
+    game.roundWords.forEach((entry, index) => {
       const card = doc.createElement('div');
       card.className = 'word-card' + (entry.filled ? ' solved' : '');
-      for (const cell of api.displayWord(entry)) card.appendChild(letterTile(cell));
+      for (const cell of api.displayWord(entry)) card.appendChild(letterTile(cell, index));
       if (entry.filled) {
         const mark = doc.createElement('span');
         mark.className = 'word-mark';
@@ -45,7 +47,7 @@ export function createRenderer(doc, api) {
         card.appendChild(mark);
       }
       wordsEl.appendChild(card);
-    }
+    });
   }
 
   function drawTray() {
@@ -73,6 +75,13 @@ export function createRenderer(doc, api) {
       dot.className = 'dot' + (index === game.roundIndex ? ' current' : '') + (result === 'solved' ? ' solved' : result === 'failed' ? ' failed' : '');
       dots.appendChild(dot);
     }
+    const streak = $('streakBadge');
+    if (game.streak >= 2) {
+      streak.hidden = false;
+      streak.textContent = `STREAK ×${game.streak}`;
+    } else {
+      streak.hidden = true;
+    }
     const strikes = $('strikes');
     strikes.replaceChildren();
     for (let index = 0; index < STRIKES_PER_ROUND; index += 1) {
@@ -84,25 +93,44 @@ export function createRenderer(doc, api) {
     $('hintsLeft').textContent = `${HINTS_PER_ROUND - game.hintsUsed} hint${HINTS_PER_ROUND - game.hintsUsed === 1 ? '' : 's'} left`;
     $('score').textContent = String(game.score);
     $('best').textContent = String(game.best);
+    const double = api.targets().length > 1;
+    $('caseHint').textContent = double
+      ? 'Two letters were stolen from every word. Find both.'
+      : 'One letter was stolen from every word. Find the letter that fits them all.';
   }
 
   function drawRoundPanel() {
     const set = api.currentSet();
     $('roundTitle').textContent = game.roundResult === 'solved' ? 'Case closed!' : 'The thief got away…';
     $('roundWords').textContent = set.words.join('  ·  ');
-    $('roundLetter').textContent = `The stolen letter was ${set.target}.`;
-    $('roundScore').textContent = `This case: ${game.roundScore >= 0 ? '+' : ''}${game.roundScore}`;
+    const names = set.targets.join(' and ');
+    $('roundLetter').textContent = set.targets.length > 1
+      ? `The stolen letters were ${names}.`
+      : `The stolen letter was ${names}.`;
+    const parts = [`This case: ${game.roundScore >= 0 ? '+' : ''}${game.roundScore}`];
+    if (game.roundBonus > 0) parts.push(`includes +${game.roundBonus} bonus`);
+    $('roundScore').textContent = parts.join(' — ');
     $('nextBtn').textContent = game.roundIndex + 1 >= ROUNDS_PER_GAME ? 'See the verdict' : 'Next case →';
   }
 
   function drawOverPanel() {
-    const caught = game.roundsSolved >= 3;
+    const caught = game.roundsSolved >= ROUNDS_TO_WIN;
     $('overTitle').textContent = caught ? 'The thief is caught!' : 'The thief slipped away…';
     $('overLine').textContent = caught
       ? `You solved ${game.roundsSolved} of ${ROUNDS_PER_GAME} cases. The precinct is impressed.`
       : `You solved ${game.roundsSolved} of ${ROUNDS_PER_GAME} cases. The thief is still out there.`;
     $('overScore').textContent = String(game.score);
     $('overBest').textContent = String(game.best);
+  }
+
+  /** The mute button's label, from the audio state (set by input). */
+  function drawMute(muted) {
+    const button = $('muteBtn');
+    if (!button) return;
+    button.classList.toggle('muted', !!muted);
+    button.querySelector('.mute-on').hidden = !!muted;
+    button.querySelector('.mute-off').hidden = !muted;
+    button.setAttribute('aria-label', muted ? 'Sound off — click to turn on' : 'Sound on — click to mute');
   }
 
   /** Repaint every part of the board from the game state. */
@@ -119,5 +147,5 @@ export function createRenderer(doc, api) {
     if (game.screen === SCREEN_OVER) drawOverPanel();
   }
 
-  return { draw };
+  return { draw, drawMute };
 }

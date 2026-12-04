@@ -1,22 +1,30 @@
 // The screenshot scenes behind ?shot=start|play|end. Each one plays the real
 // rules forward with scripted guesses, so the frame is what a short game really
-// looks like and the same seed always gives the same frame.
+// looks like and the same seed always gives the same frame. The draw is fixed
+// by the plan: rounds 1-2 tier 1, 3-4 tier 2, 5 tier 3, 6-7 tier 3x (double),
+// so the scenes never hardcode a letter — they read the targets off the case.
 import { SCREEN_OVER, SCREEN_PLAY } from './game.js';
 
-/** The first letter of `choices` that is not the round's stolen letter. */
-function aWrongLetter(api, choices) {
-  const target = api.currentSet().target;
-  return choices.find((letter) => letter !== target);
-}
-
-/** `count` different wrong letters, none of them the stolen one. */
+/** `count` wrong letters: letters of the alphabet that are not stolen here. */
 function wrongLetters(api, count) {
-  const target = api.currentSet().target;
-  return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((letter) => letter !== target).slice(0, count);
+  const targets = api.targets();
+  return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((letter) => !targets.includes(letter)).slice(0, count);
 }
 
-function guessTarget(api) {
-  return api.guessLetter(api.currentSet().target);
+/** Guess every stolen letter of the current case, in order. */
+function guessTargets(api) {
+  for (const target of api.targets()) api.guessLetter(target);
+}
+
+/** Solve the current case cleanly, with no strikes and no hints. */
+function solveClean(api) {
+  guessTargets(api);
+}
+
+/** One wrong guess, then solve. */
+function solveWithStrike(api) {
+  api.guessLetter(wrongLetters(api, 1)[0]);
+  guessTargets(api);
 }
 
 /**
@@ -26,30 +34,43 @@ function guessTarget(api) {
 export function stageShot(name, api) {
   api.startNewGame();
   if (name === 'play') {
-    // Round 1: one wrong guess, then the letter — case closed, on to round 2.
     api.startPlaying();
-    api.guessLetter(aWrongLetter(api, ['Q', 'Z', 'X']));
-    guessTarget(api);
+    // R1 clean, R2 clean (streak ×2), R3 one strike then solved (streak
+    // reset), R4 clean, R5 clean (streak ×2 again).
+    solveClean(api);
     api.nextRound();
-    // Round 2, mid-case: a wrong guess and a hint, the case still open.
-    api.guessLetter(aWrongLetter(api, ['Z', 'Q', 'X']));
+    solveClean(api);
+    api.nextRound();
+    solveWithStrike(api);
+    api.nextRound();
+    solveClean(api);
+    api.nextRound();
+    solveClean(api);
+    api.nextRound();
+    // R6, the double case, mid-case: one wrong guess, a hint, then the first
+    // stolen letter — some tiles gold, the second letter still blank.
+    api.guessLetter(wrongLetters(api, 1)[0]);
     api.useHint();
+    api.guessLetter(api.targets()[0]);
     return SCREEN_PLAY;
   }
   if (name === 'end') {
     api.startPlaying();
-    // Rounds 1-3 solved (round 1 with one wrong guess first), round 4 lost to
-    // three strikes, round 5 solved: the verdict screen of a real game.
-    api.guessLetter(aWrongLetter(api, ['Q', 'Z', 'X']));
-    guessTarget(api);
+    // R1 clean, R2 clean, R3 one strike then solved, R4 lost to three
+    // strikes, R5 clean, R6 double solved, R7 clean: 6 of 7, the thief caught.
+    solveClean(api);
     api.nextRound();
-    guessTarget(api);
+    solveClean(api);
     api.nextRound();
-    guessTarget(api);
+    solveWithStrike(api);
     api.nextRound();
     for (const letter of wrongLetters(api, 3)) api.guessLetter(letter);
     api.nextRound();
-    guessTarget(api);
+    solveClean(api);
+    api.nextRound();
+    guessTargets(api);
+    api.nextRound();
+    solveClean(api);
     api.nextRound();
     return SCREEN_OVER;
   }

@@ -4,8 +4,8 @@
 
 export const FIELD = { width: 1280, height: 720 };
 
-/** Rounds in one game: two warm-ups, two middles, one hard case. */
-export const ROUNDS_PER_GAME = 5;
+/** Rounds in one game: two warm-ups, two middles, one hard case, two double-letter cases. */
+export const ROUNDS_PER_GAME = 7;
 
 /** Strikes before the thief escapes with a round's letter. */
 export const STRIKES_PER_ROUND = 3;
@@ -22,6 +22,13 @@ export const BONUS_PER_STRIKE_LEFT = 100;
 /** Points a hint costs. */
 export const HINT_COST = 50;
 
+/** Clean solves in a row. A case solved with no strikes grows the streak; a
+ * streak of 2 or more pays +100 per streak step on top of the case bonus. */
+export const STREAK_BONUS_PER_STEP = 100;
+
+/** Rounds solved to catch the thief at the end of the game. */
+export const ROUNDS_TO_WIN = 4;
+
 export const PALETTE = {
   backdrop: '#171a26',
   board: '#20242f',
@@ -32,6 +39,7 @@ export const PALETTE = {
   inkSoft: '#4a4d5c',
   gold: '#d9a441',
   goldSoft: '#f0c979',
+  goldDeep: '#b98a2e',
   red: '#d0523f',
   teal: '#3f8f7b',
   text: '#eef1f5',
@@ -43,3 +51,6 @@ export const FONT_BODY = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** Where the best score is kept between visits (this browser only). */
 export const BEST_KEY = 'letter-thief.best';
+
+/** Where the sound setting is kept between visits (this browser only). */
+export const MUTED_KEY = 'letter-thief.muted';

@@ -5,12 +5,16 @@
 // screenshots/ from beside this file to /output and writes /output/dossier.json,
 // the summary the judge reads, with the vendored make.fun library.
 //
-// The game: five cases, one stolen letter per case — the same letter taken from
-// every word. Guess the letter and every blank fills at once, across all the
-// words; three wrong guesses and the thief escapes with the round. The board
-// shows its own rules, controls and twist on a how-to-play screen, so the
-// screenshots carry them. Put the 3 PNG or JPEG screenshots in screenshots/
-// (the first by name is the cover) and run it.
+// The game: seven cases, one stolen letter per case — the same letter taken
+// from every word. Guess the letter and every blank fills at once, across all
+// the words; three wrong guesses and the thief escapes with the round. The
+// hard cases steal two letters at once, and solving cases clean in a row pays
+// a streak bonus. Tile flips, a shake on a wrong guess, confetti and a rubber
+// stamp on a closed case, and a synthesized Web Audio soundtrack (mute with
+// the button or M) give the case file its life. The board shows its own rules,
+// controls and twist on a how-to-play screen, so the screenshots carry them.
+// Put the 3 PNG or JPEG screenshots in screenshots/ (the first by name is
+// the cover) and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

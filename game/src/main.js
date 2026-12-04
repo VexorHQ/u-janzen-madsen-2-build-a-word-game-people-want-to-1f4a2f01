@@ -2,13 +2,17 @@
 // there after every action. The game moves between four screens: how to play,
 // playing, the end of a case and the end of the game.
 //
-// ?seed=N fixes the five cases a game draws. ?shot=start|play|end (with
+// ?seed=N fixes the seven cases a game draws. ?shot=start|play|end (with
 // &seed=N) stages that scene instead of running the loop, paints it twice and
-// sets window.__shotReady for a screenshot.
+// sets window.__shotReady for a screenshot. In shot mode the motion layer is
+// frozen — animations land in their final state and the confetti parks —
+// and no sound is made.
 import { createRandom } from './random.js';
 import { createGame } from './game.js';
 import { createRenderer } from './render.js';
 import { createInput } from './input.js';
+import { createAudio } from './audio.js';
+import { createFx } from './fx.js';
 import { stageShot } from './shots.js';
 
 const params = new URLSearchParams(window.location.search);
@@ -18,6 +22,8 @@ const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() 
 
 const api = createGame(createRandom(seed));
 const renderer = createRenderer(document, api);
+const audio = createAudio();
+const fx = createFx(document, { frozen: !!shot });
 
 function runShot(name) {
   stageShot(name, api);
@@ -26,13 +32,17 @@ function runShot(name) {
     renderer.draw();
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
-    else window.__shotReady = true;
+    else {
+      fx.freezeShot(name, api.game);
+      window.__shotReady = true;
+    }
   }
   requestAnimationFrame(paint);
 }
 
 function runGame() {
-  createInput(document, api, renderer);
+  createInput(document, api, renderer, audio, fx);
+  renderer.drawMute(audio.muted);
   renderer.draw();
 }
 
