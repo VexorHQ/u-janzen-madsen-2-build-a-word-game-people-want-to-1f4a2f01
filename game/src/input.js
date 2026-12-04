@@ -17,6 +17,8 @@ export function createInput(doc, api, renderer, audio, fx) {
     if (result === 'failed') return 'fail';
     if (result === 'solved') return game.roundBonus > 0 && game.streak >= 2 ? 'streak' : 'solve';
     if (result === 'over') return game.roundsSolved >= ROUNDS_TO_WIN ? 'win' : 'fail';
+    if (result === 'start') return 'open';
+    if (result === 'next') return 'next';
     return null;
   }
 
@@ -24,8 +26,16 @@ export function createInput(doc, api, renderer, audio, fx) {
     if (result === 'ignored') return;
     renderer.draw();
     fx.react(result, game);
+    // The tile flip you see gets its tick, just before the result's own sound.
+    if (result === 'correct' || result === 'hint' || result === 'solved') {
+      audio.play('flip');
+    }
     const sound = soundFor(result);
     if (sound) audio.play(sound);
+    // A soft blip under the confetti burst when a case closes or the game ends.
+    if (result === 'solved' || result === 'over') {
+      audio.play('pop', 0.15);
+    }
   }
 
   function actButton(result) {

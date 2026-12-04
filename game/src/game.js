@@ -265,13 +265,14 @@ export function createGame(random) {
     }
     game.roundIndex += 1;
     setupRound();
-    return 'play';
+    return 'next';
   }
 
   function startPlaying() {
     if (game.screen === SCREEN_HOWTO || game.screen === SCREEN_OVER) {
       if (game.screen === SCREEN_OVER) startNewGame();
       game.screen = SCREEN_PLAY;
+      return 'start';
     }
     return game.screen;
   }
